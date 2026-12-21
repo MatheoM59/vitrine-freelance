@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
 import Home from "./page";
@@ -31,5 +31,14 @@ describe("Page d'accueil", () => {
 
     expect(main).toHaveAttribute("id");
     expect(skipLink).toHaveAttribute("href", `#${main.id}`);
+  });
+
+  it("affiche le bandeau des engagements juste après le haut de page", () => {
+    render(<Home />);
+
+    const sections = within(screen.getByRole("main")).getAllByRole("region");
+
+    expect(sections[0]).toHaveAttribute("id", "accueil");
+    expect(sections[1]).toHaveAccessibleName("Mes engagements");
   });
 });
