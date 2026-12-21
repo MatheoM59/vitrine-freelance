@@ -4,9 +4,14 @@ export type NavLink = {
   href: `#${string}`;
 };
 
+export const projectsLink: NavLink = {
+  label: "Réalisations",
+  href: "#realisations",
+};
+
 export const sectionLinks: readonly NavLink[] = [
   { label: "Services", href: "#services" },
-  { label: "Réalisations", href: "#realisations" },
+  projectsLink,
   { label: "Comment ça marche", href: "#methode" },
   { label: "Questions", href: "#questions" },
 ];

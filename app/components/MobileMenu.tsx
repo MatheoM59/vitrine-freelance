@@ -31,7 +31,7 @@ export default function MobileMenu() {
         aria-expanded={open}
         aria-controls={PANEL_ID}
         onClick={() => setOpen((isOpen) => !isOpen)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-border-strong bg-surface px-4 font-semibold text-foreground"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] border border-border-strong bg-surface font-semibold text-foreground sm:px-4"
       >
         <svg
           aria-hidden="true"
@@ -49,7 +49,8 @@ export default function MobileMenu() {
             <path d="M4 7h16M4 12h16M4 17h16" />
           )}
         </svg>
-        Menu
+        {/* Sur téléphone, seule l'icône s'affiche : le mot reste lu à voix haute. */}
+        <span className="sr-only sm:not-sr-only">Menu</span>
       </button>
 
       {open && (
