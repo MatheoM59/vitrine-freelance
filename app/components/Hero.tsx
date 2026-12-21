@@ -26,7 +26,7 @@ export default function Hero() {
           </h1>
           <p className="max-w-[560px] text-xl text-muted">
             {
-              "Je crée le site de votre commerce, je le mets en ligne et je le fais évoluer avec vous. Une question, un changement ? Vous m'écrivez, je vous réponds sous 24 h."
+              "Je crée le site de votre commerce, je le mets en ligne et je le fais évoluer avec vous. Une question, un changement ? Vous m'écrivez, je vous réponds sous 24\u00a0h."
             }
           </p>
 
