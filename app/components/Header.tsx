@@ -38,7 +38,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <a
             href={contactLink.href}
-            className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-5 text-[15px] font-semibold text-white no-underline hover:bg-accent-hover hover:text-white"
+            className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-3.5 text-sm font-semibold whitespace-nowrap text-white no-underline hover:bg-accent-hover hover:text-white sm:px-5 sm:text-[15px]"
           >
             {contactLink.label}
           </a>
