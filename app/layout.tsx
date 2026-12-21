@@ -16,7 +16,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "Développeur web à Lille | Site et commande en ligne pour commerce",
   description:
-    "Création de sites web pour commerces et artisans à Béthune et dans la métropole lilloise.",
+    "Création de sites web pour commerces et artisans à Lille et dans la métropole lilloise.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
