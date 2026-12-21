@@ -14,9 +14,9 @@ const spaceGrotesk = Space_Grotesk({
 
 // Provisoire : le titre et la description définitifs viennent en T14.
 export const metadata: Metadata = {
-  title: "[PRÉNOM] · Création de sites web à [VILLE]",
+  title: "Développeur web à Lille | Site et commande en ligne pour commerce",
   description:
-    "Création de sites web pour commerces et artisans à [VILLE] et dans la métropole lilloise.",
+    "Création de sites web pour commerces et artisans à Béthune et dans la métropole lilloise.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
