@@ -20,4 +20,14 @@ describe("Page d'accueil", () => {
 
     expect(violations).toEqual([]);
   });
+
+  it("permet d'aller directement au contenu principal avec le lien d'évitement", () => {
+    render(<Home />);
+
+    const skipLink = screen.getByRole("link", { name: "Aller au contenu" });
+    const main = screen.getByRole("main");
+
+    expect(main).toHaveAttribute("id");
+    expect(skipLink).toHaveAttribute("href", `#${main.id}`);
+  });
 });
