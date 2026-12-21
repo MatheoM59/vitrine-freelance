@@ -4,13 +4,15 @@ import { describe, expect, it } from "vitest";
 import Home from "./page";
 
 describe("Page d'accueil", () => {
-  it("affiche un seul titre principal, « Site en construction »", () => {
+  it("affiche un seul titre principal, celui du haut de page", () => {
     render(<Home />);
 
     const titles = screen.getAllByRole("heading", { level: 1 });
 
     expect(titles).toHaveLength(1);
-    expect(titles[0]).toHaveAccessibleName("Site en construction");
+    expect(titles[0]).toHaveAccessibleName(
+      "Un site qui fait venir vos clients. Et quelqu'un qui vous répond.",
+    );
   });
 
   it("n'a aucune erreur d'accessibilité détectée par axe", async () => {
