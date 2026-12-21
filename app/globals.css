@@ -34,6 +34,12 @@
 }
 
 @layer base {
+  /* L'en-tête reste collé en haut : une ancre (#services…) ne doit pas
+     amener le titre de sa section dessous. */
+  html {
+    scroll-padding-top: 6rem;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
