@@ -42,6 +42,17 @@ describe("Page d'accueil", () => {
     expect(sections[1]).toHaveAccessibleName("Mes engagements");
   });
 
+  it("affiche les réalisations juste après les services", () => {
+    render(<Home />);
+
+    const sections = within(screen.getByRole("main")).getAllByRole("region");
+
+    expect(sections[2]).toHaveAttribute("id", "services");
+    expect(sections[3]).toHaveAccessibleName(
+      "Des sites pensés pour les commerces.",
+    );
+  });
+
   it("affiche les services juste après le bandeau des engagements", () => {
     render(<Home />);
 
