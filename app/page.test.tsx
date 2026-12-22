@@ -41,4 +41,15 @@ describe("Page d'accueil", () => {
     expect(sections[0]).toHaveAttribute("id", "accueil");
     expect(sections[1]).toHaveAccessibleName("Mes engagements");
   });
+
+  it("affiche les services juste après le bandeau des engagements", () => {
+    render(<Home />);
+
+    const main = within(screen.getByRole("main"));
+    const services = main.getByRole("region", {
+      name: "Plus de clients, moins de soucis.",
+    });
+
+    expect(main.getAllByRole("region")[2]).toBe(services);
+  });
 });
