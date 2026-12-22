@@ -5,8 +5,13 @@ import { sectionLinks } from "@/app/data/navigation";
 
 const PANEL_ID = "menu-mobile";
 
+type MobileMenuProps = {
+  /** Page d'accueil à placer devant les ancres, comme dans Header. */
+  homePath: "" | "/";
+};
+
 /** Bouton « Menu » et panneau de liens, affichés seulement sur petit écran. */
-export default function MobileMenu() {
+export default function MobileMenu({ homePath }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -63,7 +68,7 @@ export default function MobileMenu() {
             {sectionLinks.map(({ label, href }) => (
               <li key={href}>
                 <a
-                  href={href}
+                  href={homePath + href}
                   onClick={() => setOpen(false)}
                   className="flex min-h-12 items-center font-medium text-subtle no-underline hover:text-accent"
                 >

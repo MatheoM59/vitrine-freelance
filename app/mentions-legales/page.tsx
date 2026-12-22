@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import Container from "@/app/components/Container";
+import Footer from "@/app/components/Footer";
 import Header from "@/app/components/Header";
 import { host, legalInfo } from "@/app/data/legal";
 
@@ -88,7 +89,7 @@ export default function LegalPage() {
 
   return (
     <>
-      <Header />
+      <Header homePath="/" />
       <main id="contenu" className="flex-1">
         <Container className="flex flex-col gap-10 py-12 lg:py-18">
           <div className="flex flex-col items-start gap-6">
@@ -251,6 +252,7 @@ export default function LegalPage() {
           </div>
         </Container>
       </main>
+      <Footer />
     </>
   );
 }

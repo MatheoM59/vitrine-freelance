@@ -2,7 +2,15 @@ import { contactLink, sectionLinks } from "@/app/data/navigation";
 import Container from "./Container";
 import MobileMenu from "./MobileMenu";
 
-export default function Header() {
+type HeaderProps = {
+  /**
+   * À mettre à « / » hors de l'accueil : les liens du menu sont des ancres de
+   * l'accueil (« #services »), sans effet sur une autre page.
+   */
+  homePath?: "" | "/";
+};
+
+export default function Header({ homePath = "" }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface">
       <a
@@ -14,7 +22,7 @@ export default function Header() {
 
       <Container className="flex items-center justify-between gap-4 py-4">
         <a
-          href="#accueil"
+          href={`${homePath}#accueil`}
           className="font-display text-[22px] font-bold text-foreground no-underline hover:text-foreground"
         >
           Mathéo<span className="text-accent">.</span>
@@ -25,7 +33,7 @@ export default function Header() {
             {sectionLinks.map(({ label, href }) => (
               <li key={href}>
                 <a
-                  href={href}
+                  href={homePath + href}
                   className="text-subtle no-underline hover:text-accent"
                 >
                   {label}
@@ -37,12 +45,12 @@ export default function Header() {
 
         <div className="flex items-center gap-3">
           <a
-            href={contactLink.href}
+            href={homePath + contactLink.href}
             className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-3.5 text-sm font-semibold whitespace-nowrap text-white no-underline hover:bg-accent-hover hover:text-white sm:px-5 sm:text-[15px]"
           >
             {contactLink.label}
           </a>
-          <MobileMenu />
+          <MobileMenu homePath={homePath} />
         </div>
       </Container>
     </header>
