@@ -52,4 +52,15 @@ describe("Page d'accueil", () => {
 
     expect(main.getAllByRole("region")[2]).toBe(services);
   });
+
+  it("se termine par le pied de page, hors du contenu principal", () => {
+    render(<Home />);
+
+    const footer = screen.getByRole("contentinfo");
+
+    expect(screen.getByRole("main")).not.toContainElement(footer);
+    expect(
+      within(footer).getByRole("link", { name: "Mentions légales" }),
+    ).toBeInTheDocument();
+  });
 });
