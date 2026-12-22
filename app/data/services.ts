@@ -15,7 +15,7 @@ export const services: readonly Service[] = [
   },
   {
     title: "Trouvé sur Google",
-    text: "Quand quelqu'un cherche votre métier dans votre ville, c'est vous qu'il voit.",
+    text: "Votre site est pensé pour être bien référencé localement.",
     icon: "search",
   },
   {
