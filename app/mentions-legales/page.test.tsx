@@ -225,3 +225,31 @@ describe("Accessibilité de la page mentions légales", () => {
     expect(violations).toEqual([]);
   });
 });
+
+describe("Navigation depuis la page mentions légales", () => {
+  it("ramène aux sections de l'accueil depuis l'en-tête", () => {
+    render(<LegalPage />);
+
+    const header = within(screen.getByRole("banner"));
+
+    for (const { name, href } of [
+      { name: /^Mathéo/, href: "/#accueil" },
+      { name: "Services", href: "/#services" },
+      { name: "Me contacter", href: "/#contact" },
+    ]) {
+      expect(header.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  });
+
+  it("affiche le pied de page, dont « Confidentialité » vise une section de la page", () => {
+    render(<LegalPage />);
+
+    const footer = within(screen.getByRole("contentinfo"));
+    const link = footer.getByRole("link", { name: "Confidentialité" });
+
+    expect(link).toHaveAttribute(
+      "href",
+      `/mentions-legales#${getSection("Confidentialité").id}`,
+    );
+  });
+});

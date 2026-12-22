@@ -122,3 +122,52 @@ describe("Menu téléphone", () => {
     expect(violations).toEqual([]);
   });
 });
+
+describe("En-tête affiché hors de l'accueil", () => {
+  it("ramène à l'accueil avec le logo, le menu principal et « Me contacter »", () => {
+    render(<Header homePath="/" />);
+
+    const nav = within(
+      screen.getByRole("navigation", { name: "Navigation principale" }),
+    );
+    expect(screen.getByRole("link", { name: /^Mathéo/ })).toHaveAttribute(
+      "href",
+      "/#accueil",
+    );
+    for (const { name, href } of sectionLinks) {
+      expect(nav.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        `/${href}`,
+      );
+    }
+    expect(screen.getByRole("link", { name: "Me contacter" })).toHaveAttribute(
+      "href",
+      "/#contact",
+    );
+  });
+
+  it("ramène à l'accueil avec le menu téléphone", async () => {
+    const user = userEvent.setup();
+    render(<Header homePath="/" />);
+
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+
+    const menu = within(
+      screen.getByRole("navigation", { name: "Menu mobile" }),
+    );
+    for (const { name, href } of sectionLinks) {
+      expect(menu.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        `/${href}`,
+      );
+    }
+  });
+
+  it("garde le lien d'évitement sur la page en cours", () => {
+    render(<Header homePath="/" />);
+
+    expect(
+      screen.getByRole("link", { name: "Aller au contenu" }),
+    ).toHaveAttribute("href", "#contenu");
+  });
+});
