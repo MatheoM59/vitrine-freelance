@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Container from "@/app/components/Container";
 import Footer from "@/app/components/Footer";
 import Header from "@/app/components/Header";
+import LegalValue from "@/app/components/LegalValue";
 import { host, legalInfo } from "@/app/data/legal";
 
 export const metadata: Metadata = {
@@ -13,33 +14,6 @@ export const metadata: Metadata = {
   // À retirer avant la mise en ligne (T16), une fois app/data/legal.ts rempli.
   robots: { index: false },
 };
-
-type InfoProps = {
-  value: string | null;
-  /** Ce qu'il reste à compléter tant que `value` est vide. */
-  label: string;
-  /** Début du lien quand l'info est cliquable. */
-  linkPrefix?: "mailto:" | "tel:";
-};
-
-/** Affiche une info légale, ou un emplacement bien visible si elle manque. */
-function Info({ value, label, linkPrefix }: InfoProps) {
-  if (value === null) {
-    return (
-      <span className="rounded bg-accent-soft px-1.5 py-0.5 font-medium text-foreground">
-        [À compléter : {label}]
-      </span>
-    );
-  }
-  if (linkPrefix) {
-    return (
-      <a href={linkPrefix + value.replace(/\s/g, "")} className="underline">
-        {value}
-      </a>
-    );
-  }
-  return value;
-}
 
 type LegalSectionProps = {
   id: string;
@@ -82,9 +56,9 @@ function Details({ items }: DetailsProps) {
 }
 
 export default function LegalPage() {
-  const name = <Info value={legalInfo.name} label="nom et prénom" />;
+  const name = <LegalValue value={legalInfo.name} label="nom et prénom" />;
   const email = (
-    <Info value={legalInfo.email} label="e-mail" linkPrefix="mailto:" />
+    <LegalValue value={legalInfo.email} label="e-mail" linkPrefix="mailto:" />
   );
 
   return (
@@ -111,13 +85,15 @@ export default function LegalPage() {
                   },
                   {
                     term: "Adresse",
-                    detail: <Info value={legalInfo.address} label="adresse" />,
+                    detail: (
+                      <LegalValue value={legalInfo.address} label="adresse" />
+                    ),
                   },
                   { term: "E-mail", detail: email },
                   {
                     term: "Téléphone",
                     detail: (
-                      <Info
+                      <LegalValue
                         value={legalInfo.phone}
                         label="téléphone"
                         linkPrefix="tel:"
@@ -127,7 +103,7 @@ export default function LegalPage() {
                   {
                     term: "Immatriculation",
                     detail: (
-                      <Info
+                      <LegalValue
                         value={legalInfo.registration}
                         label="numéro d'immatriculation"
                       />
@@ -136,7 +112,7 @@ export default function LegalPage() {
                   {
                     term: "TVA",
                     detail: (
-                      <Info
+                      <LegalValue
                         value={legalInfo.vatNumber}
                         label="numéro de TVA, si applicable"
                       />
@@ -199,7 +175,7 @@ export default function LegalPage() {
                     detail: (
                       <>
                         {"L'éditeur du site et son prestataire d'envoi : "}
-                        <Info
+                        <LegalValue
                           value={legalInfo.formService}
                           label="service d'envoi du formulaire"
                         />
@@ -209,7 +185,7 @@ export default function LegalPage() {
                   {
                     term: "Conservation",
                     detail: (
-                      <Info
+                      <LegalValue
                         value={legalInfo.retention}
                         label="durée de conservation"
                       />

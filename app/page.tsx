@@ -1,3 +1,4 @@
+import About from "./components/About";
 import Commitments from "./components/Commitments";
 import Faq from "./components/Faq";
 import Footer from "./components/Footer";
@@ -17,6 +18,7 @@ export default function Home() {
         <Services />
         <Projects />
         <Steps />
+        <About />
         <Faq />
       </main>
       <Footer />

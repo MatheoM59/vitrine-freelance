@@ -75,6 +75,17 @@ describe("Page d'accueil", () => {
     expect(main.getAllByRole("region")[4]).toBe(steps);
   });
 
+  it("affiche « Qui suis-je » juste après « Comment ça marche »", () => {
+    render(<Home />);
+
+    const main = within(screen.getByRole("main"));
+    const about = main.getByRole("region", {
+      name: "Un développeur du coin, qui décroche.",
+    });
+
+    expect(main.getAllByRole("region")[5]).toBe(about);
+  });
+
   // Pas « juste après » : « Qui suis-je » (T9) viendra se placer entre les deux.
   it("affiche les questions après « Comment ça marche »", () => {
     render(<Home />);
