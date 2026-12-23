@@ -64,6 +64,17 @@ describe("Page d'accueil", () => {
     expect(main.getAllByRole("region")[2]).toBe(services);
   });
 
+  it("affiche « Comment ça marche » juste après les réalisations", () => {
+    render(<Home />);
+
+    const main = within(screen.getByRole("main"));
+    const steps = main.getByRole("region", {
+      name: "Quatre étapes, et vous n'avez rien de technique à faire.",
+    });
+
+    expect(main.getAllByRole("region")[4]).toBe(steps);
+  });
+
   it("se termine par le pied de page, hors du contenu principal", () => {
     render(<Home />);
 

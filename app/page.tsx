@@ -4,6 +4,7 @@ import Header from "./components/Header";
 import Hero from "./components/Hero";
 import Projects from "./components/Projects";
 import Services from "./components/Services";
+import Steps from "./components/Steps";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
         <Commitments />
         <Services />
         <Projects />
+        <Steps />
       </main>
       <Footer />
     </>
