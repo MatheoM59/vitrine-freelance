@@ -19,7 +19,7 @@ export const legalInfo: LegalInfo = {
   name: null,
   address: null,
   email: null,
-  phone: null,
+  phone: "06 67 75 71 03",
   registration: null,
   vatNumber: null,
   formService: null,
