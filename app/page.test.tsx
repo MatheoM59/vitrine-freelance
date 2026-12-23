@@ -99,6 +99,16 @@ describe("Page d'accueil", () => {
     expect(ids.indexOf("questions")).toBeGreaterThan(ids.indexOf("methode"));
   });
 
+  it("affiche le contact juste après les questions, en dernière section", () => {
+    render(<Home />);
+
+    const ids = within(screen.getByRole("main"))
+      .getAllByRole("region")
+      .map((section) => section.getAttribute("id"));
+
+    expect(ids.slice(-2)).toEqual(["questions", "contact"]);
+  });
+
   it("se termine par le pied de page, hors du contenu principal", () => {
     render(<Home />);
 
