@@ -1,7 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import axe from "axe-core";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Contact from "./Contact";
 
 const title = "Parlons de votre commerce.";
@@ -11,10 +11,54 @@ const errors = {
   emailMissing: "Indiquez votre e-mail.",
   emailInvalid: "Vérifiez votre e-mail, par exemple nom@exemple.fr.",
   message: "Écrivez votre message.",
+  messageTooLong: "Votre message est trop long : 5 000 caractères au maximum.",
 };
 
-const pendingMessage =
-  "L'envoi en ligne n'est pas encore disponible. Appelez-moi au 06 67 75 71 03.";
+const sendingMessage = "Envoi en cours…";
+const successMessage =
+  "Merci, votre message est bien envoyé. Je vous réponds sous 24 h.";
+const failureMessage =
+  "Votre message n'est pas parti. Réessayez, ou appelez-moi au 06 67 75 71 03.";
+
+const trapLabel = "Ne pas remplir ce champ";
+
+// Les réponses possibles de la fonction /api/contact, simulée dans ces tests.
+const accepts = async () => new Response(null, { status: 200 });
+const fails = async () => new Response(null, { status: 502 });
+const disconnects = async () => {
+  throw new TypeError("Failed to fetch");
+};
+const neverReplies = () => new Promise<Response>(() => {});
+
+const sendRequest = vi.fn<typeof fetch>();
+
+beforeEach(() => {
+  sendRequest.mockReset();
+  sendRequest.mockImplementation(accepts);
+  vi.stubGlobal("fetch", sendRequest);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+/** La requête du formulaire, lue dans l'unique appel attendu. */
+function getSentRequest() {
+  expect(sendRequest).toHaveBeenCalledTimes(1);
+  const [url, init] = sendRequest.mock.calls[0];
+  return {
+    url,
+    method: init?.method,
+    contentType: new Headers(init?.headers).get("Content-Type"),
+    body: JSON.parse(String(init?.body)),
+  };
+}
+
+async function expectStatus(text: string) {
+  await waitFor(() =>
+    expect(screen.getByRole("status")).toHaveTextContent(text),
+  );
+}
 
 function getField(name: string) {
   return screen.getByRole<HTMLInputElement | HTMLTextAreaElement>("textbox", {
@@ -224,24 +268,45 @@ describe("Messages d'erreur", () => {
   });
 });
 
-describe("Formulaire bien rempli, avant le branchement de l'envoi (T12)", () => {
-  it("dit que l'envoi n'est pas disponible et garde la saisie, sans les champs facultatifs", async () => {
+describe("Longueur maximale", () => {
+  it("arrête la saisie des champs courts à leur limite", () => {
+    render(<Contact />);
+
+    expect(getName()).toHaveAttribute("maxlength", "100");
+    expect(getEmail()).toHaveAttribute("maxlength", "254");
+    expect(getActivity()).toHaveAttribute("maxlength", "100");
+    expect(getCity()).toHaveAttribute("maxlength", "100");
+  });
+
+  // Le message n'est pas coupé en silence : un texte collé perdrait sa fin sans
+  // que le visiteur s'en rende compte.
+  it("signale un message trop long sans le couper ni l'envoyer", async () => {
     const user = userEvent.setup();
     render(<Contact />);
     await fillRequiredFields(user);
+    await user.clear(getMessage());
+    await user.click(getMessage());
+    await user.paste("a".repeat(5001));
 
     await user.click(getSubmit());
 
-    expectNoError();
-    expect(screen.getByRole("status")).toHaveTextContent(pendingMessage);
-    expect(getName()).toHaveValue("Marie Dupont");
-    expect(getEmail()).toHaveValue("marie@exemple.fr");
-    expect(getMessage()).toHaveValue(
-      "Je voudrais un site pour ma boulangerie.",
-    );
+    expect(getMessage()).toHaveValue("a".repeat(5001));
+    expect(getMessage()).toHaveAccessibleDescription(errors.messageTooLong);
+    expect(sendRequest).not.toHaveBeenCalled();
+  });
+});
+
+describe("Envoi du message", () => {
+  it("n'envoie rien tant qu'un champ est en erreur", async () => {
+    const user = userEvent.setup();
+    render(<Contact />);
+
+    await user.click(getSubmit());
+
+    expect(sendRequest).not.toHaveBeenCalled();
   });
 
-  it("accepte aussi l'activité et la ville, et les garde", async () => {
+  it("envoie toutes les réponses à la fonction du site", async () => {
     const user = userEvent.setup();
     render(<Contact />);
     await fillRequiredFields(user);
@@ -250,23 +315,144 @@ describe("Formulaire bien rempli, avant le branchement de l'envoi (T12)", () => 
 
     await user.click(getSubmit());
 
-    expectNoError();
-    expect(screen.getByRole("status")).toHaveTextContent(pendingMessage);
-    expect(getActivity()).toHaveValue("Boulangerie");
-    expect(getCity()).toHaveValue("Lille");
+    expect(getSentRequest()).toEqual({
+      url: "/api/contact",
+      method: "POST",
+      contentType: "application/json",
+      body: {
+        name: "Marie Dupont",
+        email: "marie@exemple.fr",
+        activity: "Boulangerie",
+        city: "Lille",
+        message: "Je voudrais un site pour ma boulangerie.",
+        subject: "",
+      },
+    });
   });
 
-  it("retire le message d'attente si l'envoi suivant contient une erreur", async () => {
+  it("confirme l'envoi et vide le formulaire", async () => {
+    const user = userEvent.setup();
+    render(<Contact />);
+    await fillRequiredFields(user);
+    await user.type(getCity(), "Lille");
+
+    await user.click(getSubmit());
+
+    await expectStatus(successMessage);
+    expectNoError();
+    for (const field of screen.getAllByRole("textbox")) {
+      expect(field).toHaveValue("");
+    }
+  });
+
+  it("annonce l'envoi en cours et ignore les envois répétés", async () => {
+    sendRequest.mockImplementation(neverReplies);
+    const user = userEvent.setup();
+    render(<Contact />);
+    await fillRequiredFields(user);
+
+    await user.click(getSubmit());
+    await expectStatus(sendingMessage);
+    await user.click(getSubmit());
+    await user.type(getEmail(), "{Enter}");
+
+    expect(sendRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("garde le curseur sur le bouton pendant l'envoi", async () => {
+    sendRequest.mockImplementation(neverReplies);
+    const user = userEvent.setup();
+    render(<Contact />);
+    await fillRequiredFields(user);
+
+    await user.click(getSubmit());
+
+    // Un bouton « disabled » perdrait le curseur, et le visiteur au clavier
+    // repartirait du haut de la page.
+    await expectStatus(sendingMessage);
+    expect(getSubmit()).toHaveFocus();
+    expect(getSubmit()).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it.each([
+    { problem: "la fonction signale une erreur", reply: fails },
+    { problem: "la connexion est coupée", reply: disconnects },
+  ])(
+    "garde la saisie et propose d'appeler quand $problem",
+    async ({ reply }) => {
+      sendRequest.mockImplementation(reply);
+      const user = userEvent.setup();
+      render(<Contact />);
+      await fillRequiredFields(user);
+
+      await user.click(getSubmit());
+
+      await expectStatus(failureMessage);
+      expect(
+        within(screen.getByRole("status")).getByRole("link", {
+          name: "06 67 75 71 03",
+        }),
+      ).toHaveAttribute("href", "tel:0667757103");
+      expect(getName()).toHaveValue("Marie Dupont");
+      expect(getEmail()).toHaveValue("marie@exemple.fr");
+      expect(getMessage()).toHaveValue(
+        "Je voudrais un site pour ma boulangerie.",
+      );
+    },
+  );
+
+  it("permet de réessayer après un échec", async () => {
+    sendRequest.mockImplementationOnce(fails);
     const user = userEvent.setup();
     render(<Contact />);
     await fillRequiredFields(user);
     await user.click(getSubmit());
+    await expectStatus(failureMessage);
+
+    await user.click(getSubmit());
+
+    await expectStatus(successMessage);
+    expect(sendRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it("retire le résultat précédent si l'envoi suivant contient une erreur", async () => {
+    sendRequest.mockImplementation(fails);
+    const user = userEvent.setup();
+    render(<Contact />);
+    await fillRequiredFields(user);
+    await user.click(getSubmit());
+    await expectStatus(failureMessage);
 
     await user.clear(getName());
     await user.click(getSubmit());
 
     expect(getName()).toHaveAccessibleDescription(errors.name);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+});
+
+describe("Champ piège contre les robots", () => {
+  it("est caché aux lecteurs d'écran, au clavier et au remplissage automatique", () => {
+    render(<Contact />);
+
+    const trap = screen.getByLabelText(trapLabel);
+
+    expect(
+      screen.queryByRole("textbox", { name: trapLabel }),
+    ).not.toBeInTheDocument();
+    expect(trap).toHaveAttribute("tabindex", "-1");
+    expect(trap).toHaveAttribute("autocomplete", "off");
+  });
+
+  it("transmet ce qu'un robot y écrit, pour que la fonction l'écarte", async () => {
+    const user = userEvent.setup();
+    render(<Contact />);
+    await fillRequiredFields(user);
+    await user.type(screen.getByLabelText(trapLabel), "Promo");
+
+    await user.click(getSubmit());
+
+    expect(getSentRequest().body).toMatchObject({ subject: "Promo" });
   });
 });
 
@@ -320,14 +506,23 @@ describe("Accessibilité de la section contact", () => {
     expect(violations).toEqual([]);
   });
 
-  it("n'a aucune erreur détectée par axe avec le message d'attente", async () => {
-    const user = userEvent.setup();
-    const { container } = render(<Contact />);
-    await fillRequiredFields(user);
-    await user.click(getSubmit());
+  it.each([
+    { state: "l'envoi en cours", reply: neverReplies, text: sendingMessage },
+    { state: "la confirmation", reply: accepts, text: successMessage },
+    { state: "l'échec de l'envoi", reply: fails, text: failureMessage },
+  ])(
+    "n'a aucune erreur détectée par axe avec $state",
+    async ({ reply, text }) => {
+      sendRequest.mockImplementation(reply);
+      const user = userEvent.setup();
+      const { container } = render(<Contact />);
+      await fillRequiredFields(user);
+      await user.click(getSubmit());
+      await expectStatus(text);
 
-    const { violations } = await axe.run(container);
+      const { violations } = await axe.run(container);
 
-    expect(violations).toEqual([]);
-  });
+      expect(violations).toEqual([]);
+    },
+  );
 });

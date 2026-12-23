@@ -1,0 +1,12 @@
+# Réglages privés de la fonction d'envoi, pour « npm run preview ».
+# Copiez ce fichier sous le nom .dev.vars (ignoré par Git), puis remplissez-le.
+
+# Clé API créée sur https://resend.com/api-keys
+RESEND_API_KEY=""
+
+# Adresse qui reçoit les messages. Sans nom de domaine vérifié dans Resend,
+# seule l'adresse du compte Resend fonctionne.
+CONTACT_TO=""
+
+# Adresse de test de Resend, à remplacer une fois le nom de domaine vérifié.
+CONTACT_FROM="Site vitrine <onboarding@resend.dev>"

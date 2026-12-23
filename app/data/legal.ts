@@ -22,8 +22,8 @@ export const legalInfo: LegalInfo = {
   phone: "06 67 75 71 03",
   registration: null,
   vatNumber: null,
-  formService: null,
-  retention: null,
+  formService: "Resend",
+  retention: "3 ans après notre dernier échange",
 };
 
 /** Coordonnées relevées sur https://www.cloudflare.com/website-terms/ */

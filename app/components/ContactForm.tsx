@@ -3,37 +3,23 @@
 import { useId, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { legalInfo } from "@/app/data/legal";
+import {
+  getError,
+  maxLengths,
+  TRAP_FIELD,
+  type ContactField,
+} from "@/app/lib/contact";
 import LegalValue from "./LegalValue";
 
-type RequiredField = "name" | "email" | "message";
+type RequiredField = Extract<ContactField, "name" | "email" | "message">;
 type FieldErrors = Partial<Record<RequiredField, string>>;
+type SendStatus = "idle" | "sending" | "sent" | "failed";
 
 /** Dans l'ordre d'affichage : le curseur va sur la première erreur. */
 const requiredFields: readonly RequiredField[] = ["name", "email", "message"];
 
-// Volontairement simple : repère les oublis (« @ », « .fr »), sans prétendre
-// vérifier que l'adresse existe.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Renvoie le message d'erreur du champ, ou `undefined` s'il est bien rempli. */
-function getError(field: RequiredField, rawValue: string): string | undefined {
-  const value = rawValue.trim();
-
-  switch (field) {
-    case "name":
-      return value ? undefined : "Indiquez votre nom.";
-    case "email":
-      if (!value) return "Indiquez votre e-mail.";
-      return EMAIL_PATTERN.test(value)
-        ? undefined
-        : "Vérifiez votre e-mail, par exemple nom@exemple.fr.";
-    case "message":
-      return value ? undefined : "Écrivez votre message.";
-  }
-}
-
 type FieldProps = {
-  name: string;
+  name: ContactField;
   label: string;
   type?: "text" | "email";
   autoComplete?: string;
@@ -84,7 +70,9 @@ function Field({
       {multiline ? (
         <textarea rows={4} {...controlProps} />
       ) : (
-        <input type={type} {...controlProps} />
+        // Pas de limite sur le message : le navigateur couperait un texte collé
+        // sans prévenir. Une erreur s'affiche à la place.
+        <input type={type} maxLength={maxLengths[name]} {...controlProps} />
       )}
       {error && (
         <p id={errorId} className="text-sm font-medium text-red-700">
@@ -95,13 +83,30 @@ function Field({
   );
 }
 
-/** Formulaire de contact. L'envoi du message sera branché en T12. */
-export default function ContactForm() {
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+/** Envoie les réponses à la fonction du site. Renvoie `false` en cas d'échec. */
+async function sendMessage(data: FormData): Promise<boolean> {
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(data)),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+/** Formulaire de contact. Les messages passent par functions/api/contact.ts. */
+export default function ContactForm() {
+  const trapId = useId();
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [status, setStatus] = useState<SendStatus>("idle");
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "sending") return;
+
     const form = event.currentTarget;
     const data = new FormData(form);
 
@@ -113,11 +118,16 @@ export default function ContactForm() {
     const firstInvalid = requiredFields.find((field) => nextErrors[field]);
 
     setErrors(nextErrors);
-    setSubmitted(!firstInvalid);
-
     if (firstInvalid) {
+      setStatus("idle");
       form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+      return;
     }
+
+    setStatus("sending");
+    const sent = await sendMessage(data);
+    if (sent) form.reset();
+    setStatus(sent ? "sent" : "failed");
   }
 
   /** Props communes aux champs obligatoires. */
@@ -158,19 +168,41 @@ export default function ContactForm() {
       <Field label="Votre ville" name="city" autoComplete="address-level2" />
       <Field label="Votre message" multiline {...requiredProps("message")} />
 
+      {/* Piège à robots : caché à l'écran, aux lecteurs d'écran et au clavier.
+          La fonction d'envoi écarte les messages où il est rempli. */}
+      <div aria-hidden="true" className="sr-only">
+        <label htmlFor={trapId}>Ne pas remplir ce champ</label>
+        <input
+          id={trapId}
+          type="text"
+          name={TRAP_FIELD}
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
+
       <div className="flex flex-col items-start gap-4 sm:col-span-2">
+        {/* aria-disabled plutôt que disabled, qui ferait perdre le curseur aux
+            visiteurs au clavier. C'est handleSubmit qui bloque le double envoi. */}
         <button
           type="submit"
-          className="min-h-12 cursor-pointer rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white hover:bg-accent-hover"
+          aria-disabled={status === "sending" ? true : undefined}
+          className="min-h-12 cursor-pointer rounded-[10px] bg-accent px-6 py-3.5 font-semibold text-white hover:bg-accent-hover aria-disabled:cursor-default aria-disabled:opacity-60"
         >
           Envoyer mon message
         </button>
         {/* Toujours présent, même vide : les lecteurs d'écran n'annoncent que
             ce qui change dans une zone déjà là. */}
         <div role="status">
-          {submitted && (
+          {status === "sending" && <p>Envoi en cours…</p>}
+          {status === "sent" && (
+            <p>
+              Merci, votre message est bien envoyé. Je vous réponds sous 24 h.
+            </p>
+          )}
+          {status === "failed" && (
             <p className="[&_a]:whitespace-nowrap">
-              {"L'envoi en ligne n'est pas encore disponible. Appelez-moi au "}
+              {"Votre message n'est pas parti. Réessayez, ou appelez-moi au "}
               <LegalValue
                 value={legalInfo.phone}
                 label="téléphone"
