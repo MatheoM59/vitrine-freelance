@@ -17,13 +17,15 @@ const pendingMessage =
   "L'envoi en ligne n'est pas encore disponible. Appelez-moi au 06 67 75 71 03.";
 
 function getField(name: string) {
-  return screen.getByRole("textbox", { name });
+  return screen.getByRole<HTMLInputElement | HTMLTextAreaElement>("textbox", {
+    name,
+  });
 }
 
 const getName = () => getField("Votre nom");
 const getEmail = () => getField("Votre e-mail");
-const getActivity = () => getField("Votre activité (facultatif)");
-const getCity = () => getField("Votre ville (facultatif)");
+const getActivity = () => getField("Votre activité");
+const getCity = () => getField("Votre ville");
 const getMessage = () => getField("Votre message");
 const getSubmit = () =>
   screen.getByRole("button", { name: "Envoyer mon message" });
@@ -94,14 +96,22 @@ describe("Champs du formulaire", () => {
     expect(getCity()).not.toBeRequired();
   });
 
-  it("explique quels champs sont obligatoires", () => {
+  it("marque d'un astérisque les champs obligatoires, et eux seuls", () => {
     render(<Contact />);
 
-    expect(
-      screen.getByText(
-        "Tous les champs sont obligatoires, sauf ceux marqués « facultatif ».",
-      ),
-    ).toBeInTheDocument();
+    // L'astérisque se voit mais ne fait pas partie du nom lu à voix haute : les
+    // lecteurs d'écran annoncent déjà « obligatoire ».
+    expect(getName().labels?.[0]).toHaveTextContent(/^Votre nom \*$/);
+    expect(getEmail().labels?.[0]).toHaveTextContent(/^Votre e-mail \*$/);
+    expect(getMessage().labels?.[0]).toHaveTextContent(/^Votre message \*$/);
+    expect(getActivity().labels?.[0]).toHaveTextContent(/^Votre activité$/);
+    expect(getCity().labels?.[0]).toHaveTextContent(/^Votre ville$/);
+  });
+
+  it("explique l'astérisque", () => {
+    render(<Contact />);
+
+    expect(screen.getByText("* Champ obligatoire")).toBeInTheDocument();
   });
 
   it("aide le navigateur à préremplir le nom et l'e-mail", () => {
