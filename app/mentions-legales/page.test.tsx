@@ -95,6 +95,24 @@ describe("Page mentions légales", () => {
     );
   });
 
+  it("prévient que le service d'envoi garde une copie aux États-Unis", () => {
+    render(<LegalPage />);
+
+    expect(getSection("Confidentialité")).toHaveTextContent(
+      "Ce prestataire garde une copie des messages pendant 30 jours, aux États-Unis.",
+    );
+  });
+
+  it("nomme Resend et la durée de conservation dans les vraies infos", async () => {
+    const { legalInfo } =
+      await vi.importActual<typeof import("@/app/data/legal")>(
+        "@/app/data/legal",
+      );
+
+    expect(legalInfo.formService).toBe("Resend");
+    expect(legalInfo.retention).toBe("3 ans après notre dernier échange");
+  });
+
   it("ramène à l'accueil avec « Retour à l'accueil »", () => {
     render(<LegalPage />);
 
