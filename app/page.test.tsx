@@ -75,6 +75,17 @@ describe("Page d'accueil", () => {
     expect(main.getAllByRole("region")[4]).toBe(steps);
   });
 
+  it("affiche « Qui suis-je » juste après « Comment ça marche »", () => {
+    render(<Home />);
+
+    const main = within(screen.getByRole("main"));
+    const about = main.getByRole("region", {
+      name: "Un développeur du coin, qui décroche.",
+    });
+
+    expect(main.getAllByRole("region")[5]).toBe(about);
+  });
+
   it("se termine par le pied de page, hors du contenu principal", () => {
     render(<Home />);
 
