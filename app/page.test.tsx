@@ -86,6 +86,19 @@ describe("Page d'accueil", () => {
     expect(main.getAllByRole("region")[5]).toBe(about);
   });
 
+  // Pas « juste après » : « Qui suis-je » (T9) viendra se placer entre les deux.
+  it("affiche les questions après « Comment ça marche »", () => {
+    render(<Home />);
+
+    const main = within(screen.getByRole("main"));
+    const ids = main
+      .getAllByRole("region")
+      .map((section) => section.getAttribute("id"));
+
+    expect(ids).toContain("questions");
+    expect(ids.indexOf("questions")).toBeGreaterThan(ids.indexOf("methode"));
+  });
+
   it("se termine par le pied de page, hors du contenu principal", () => {
     render(<Home />);
 
