@@ -179,6 +179,10 @@ export default function LegalPage() {
                           value={legalInfo.formService}
                           label="service d'envoi du formulaire"
                         />
+                        {/* Durée et lieu relevés sur https://resend.com/security/gdpr */}
+                        {
+                          ". Ce prestataire garde une copie des messages pendant 30 jours, aux États-Unis."
+                        }
                       </>
                     ),
                   },
