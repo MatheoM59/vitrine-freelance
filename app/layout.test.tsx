@@ -1,7 +1,8 @@
 import axe from "axe-core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import RootLayout from "./layout";
+import { siteUrl } from "@/app/data/site";
+import RootLayout, { metadata } from "./layout";
 import Home from "./page";
 
 // Le layout contient <html> et <body> : on écrit la page entière dans le
@@ -36,5 +37,34 @@ describe("Layout racine", () => {
     });
 
     expect(violations).toEqual([]);
+  });
+});
+
+describe("Référencement commun à tout le site", () => {
+  it("annonce le métier et la ville dans le titre et la description", () => {
+    expect(metadata.title).toBe(
+      "Création de site web à Lille | Commerces et artisans",
+    );
+    expect(metadata.description).toBe(
+      "Développeur web à Lille, je crée le site de votre commerce et je le fais évoluer avec vous. Réponse sous 24 h, devis gratuit, un seul interlocuteur.",
+    );
+  });
+
+  it("construit les adresses complètes à partir de l'adresse du site", () => {
+    expect(new URL(String(metadata.metadataBase)).origin).toBe(siteUrl);
+  });
+
+  it("présente le site en français lors d'un partage", () => {
+    expect(metadata.openGraph).toMatchObject({
+      type: "website",
+      locale: "fr_FR",
+      siteName: "Mathéo, développeur web à Lille",
+    });
+  });
+
+  // Next.js transmet les métadonnées du layout à toutes les pages : une adresse
+  // officielle placée ici désignerait l'accueil depuis les autres pages.
+  it("laisse chaque page déclarer sa propre adresse officielle", () => {
+    expect(metadata.alternates?.canonical).toBeUndefined();
   });
 });
