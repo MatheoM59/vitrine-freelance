@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { siteUrl } from "@/app/data/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -12,11 +13,20 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
 });
 
-// Provisoire : le titre et la description définitifs viennent en T14.
+// Pas d'adresse officielle (`alternates.canonical`) ici : toutes les pages en
+// hériteraient, chacune déclare donc la sienne. Le titre et la description de
+// partage sont repris de ceux de la page par Next.js, et l'image de partage
+// vient de opengraph-image.png.
 export const metadata: Metadata = {
-  title: "Développeur web à Lille | Site et commande en ligne pour commerce",
+  metadataBase: new URL(siteUrl),
+  title: "Création de site web à Lille | Commerces et artisans",
   description:
-    "Création de sites web pour commerces et artisans à Lille et dans la métropole lilloise.",
+    "Développeur web à Lille, je crée le site de votre commerce et je le fais évoluer avec vous. Réponse sous 24 h, devis gratuit, un seul interlocuteur.",
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Mathéo, développeur web à Lille",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
