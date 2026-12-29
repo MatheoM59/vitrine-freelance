@@ -1,0 +1,99 @@
+import { expect, test, type Page } from "@playwright/test";
+import axe from "axe-core";
+
+const pages = [
+  { name: "accueil", path: "/" },
+  { name: "mentions légales", path: "/mentions-legales" },
+];
+
+const phone = { name: "téléphone", width: 390, height: 844 };
+const desktop = { name: "ordinateur", width: 1280, height: 800 };
+
+/** Attend la fin des chargements : avant, les boutons ne réagissent pas encore. */
+async function open(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "networkidle" });
+}
+
+/** Lance axe sur toute la page et résume chaque erreur en une ligne. */
+async function findAxeErrors(page: Page): Promise<string[]> {
+  await page.addScriptTag({ content: axe.source });
+  const { violations } = await page.evaluate(() =>
+    (window as unknown as { axe: typeof axe }).axe.run(document),
+  );
+  return violations.flatMap(({ id, nodes }) =>
+    nodes.map(({ target }) => `${id} : ${target.join(" ")}`),
+  );
+}
+
+for (const { name, path } of pages) {
+  test.describe(`Page ${name}`, () => {
+    for (const width of [320, 390, 768, 1280]) {
+      test(`ne défile pas horizontalement à ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await open(page, path);
+
+        const contentWidth = await page.evaluate(
+          () => document.documentElement.scrollWidth,
+        );
+
+        expect(contentWidth).toBeLessThanOrEqual(width);
+      });
+    }
+
+    for (const { name: device, ...size } of [phone, desktop]) {
+      test(`n'a aucune erreur axe sur ${device}`, async ({ page }) => {
+        await page.setViewportSize(size);
+        await open(page, path);
+
+        expect(await findAxeErrors(page)).toEqual([]);
+      });
+    }
+  });
+}
+
+test("n'a aucune erreur axe avec le menu ouvert sur téléphone", async ({
+  page,
+}) => {
+  await page.setViewportSize(phone);
+  await open(page, "/");
+
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(
+    page.getByRole("navigation", { name: "Menu mobile" }),
+  ).toBeVisible();
+
+  expect(await findAxeErrors(page)).toEqual([]);
+});
+
+for (const { name: device, ...size } of [phone, desktop]) {
+  test(`n'a aucune erreur axe avec les questions ouvertes sur ${device}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await open(page, "/");
+
+    const questions = await page
+      .getByRole("region", { name: "Vos questions" })
+      .getByRole("button")
+      .all();
+    expect(questions.length).toBeGreaterThan(0);
+    for (const question of questions) {
+      await question.click();
+      await expect(question).toHaveAttribute("aria-expanded", "true");
+    }
+
+    expect(await findAxeErrors(page)).toEqual([]);
+  });
+
+  test(`n'a aucune erreur axe avec le formulaire en erreur sur ${device}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await open(page, "/");
+
+    await page.getByRole("button", { name: "Envoyer mon message" }).click();
+    await expect(page.getByText("Indiquez votre nom.")).toBeVisible();
+
+    expect(await findAxeErrors(page)).toEqual([]);
+  });
+}
