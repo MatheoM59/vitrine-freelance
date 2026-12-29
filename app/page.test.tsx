@@ -11,7 +11,7 @@ describe("Page d'accueil", () => {
 
     expect(titles).toHaveLength(1);
     expect(titles[0]).toHaveAccessibleName(
-      "Un site qui fait venir vos clients. Et quelqu'un qui vous répond.",
+      "Un site qui travaille pour vous. Un développeur toujours à votre écoute.",
     );
   });
 
