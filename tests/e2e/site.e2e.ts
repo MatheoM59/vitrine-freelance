@@ -52,8 +52,36 @@ for (const { name, path } of pages) {
         expect(await findAxeErrors(page)).toEqual([]);
       });
     }
+
+    // À inverser au vrai lancement, une fois les mentions légales complètes.
+    test("demande aux moteurs de recherche de ne pas l'indexer", async ({
+      page,
+    }) => {
+      await page.goto(path);
+
+      // Next.js peut écrire la balise deux fois sur la 404 : on les lit toutes.
+      const rules = await page
+        .locator('meta[name="robots"]')
+        .evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")));
+
+      expect(rules.join(", ")).toContain("noindex");
+    });
   });
 }
+
+test("donne la vraie adresse du site à l'image de partage", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const image = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+
+  expect(new URL(String(image)).origin).toBe(
+    "https://vitrine-freelance.pages.dev",
+  );
+});
 
 test("répond avec le code 404 et la page en français à une adresse inconnue", async ({
   page,

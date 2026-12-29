@@ -10,4 +10,10 @@ describe("Adresse du site", () => {
     expect(url.protocol).toBe("https:");
     expect(siteUrl).toBe(url.origin);
   });
+
+  // « .example » est réservé et ne mène nulle part : l'image de partage ne
+  // s'afficherait pas.
+  it("n'est plus une adresse provisoire en .example", () => {
+    expect(new URL(siteUrl).hostname).not.toMatch(/\.example$/);
+  });
 });
