@@ -83,6 +83,36 @@ test("donne la vraie adresse du site à l'image de partage", async ({
   );
 });
 
+test("affiche dans l'onglet une icône aux couleurs du logo", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const colors = await page.evaluate(async () => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    const icon = new Image();
+    icon.src = String(link?.href);
+    await icon.decode();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = icon.naturalWidth;
+    canvas.height = icon.naturalHeight;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(icon, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+
+    const found = new Set<string>();
+    for (let i = 0; i < data.length; i += 4) {
+      found.add(data.slice(i, i + 3).join(" "));
+    }
+    return [...found];
+  });
+
+  // Le M foncé (--color-foreground) et le point bleu (--color-accent).
+  expect(colors).toContain("16 24 40");
+  expect(colors).toContain("29 78 216");
+});
+
 test("répond avec le code 404 et la page en français à une adresse inconnue", async ({
   page,
 }) => {
