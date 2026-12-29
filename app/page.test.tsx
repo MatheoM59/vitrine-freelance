@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
-import Home from "./page";
+import Home, { metadata } from "./page";
 
 describe("Page d'accueil", () => {
   it("affiche un seul titre principal, celui du haut de page", () => {
@@ -118,5 +118,17 @@ describe("Page d'accueil", () => {
     expect(
       within(footer).getByRole("link", { name: "Mentions légales" }),
     ).toBeInTheDocument();
+  });
+
+  it("déclare la racine du site comme adresse officielle", () => {
+    expect(metadata).toMatchObject({ alternates: { canonical: "/" } });
+  });
+
+  it("contient une seule fiche « entreprise locale » pour les moteurs de recherche", () => {
+    const { container } = render(<Home />);
+
+    expect(
+      container.querySelectorAll('script[type="application/ld+json"]'),
+    ).toHaveLength(1);
   });
 });

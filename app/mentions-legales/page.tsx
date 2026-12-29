@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Mentions légales et confidentialité | Mathéo, développeur web",
   description:
     "Éditeur, hébergeur et protection des données du site de Mathéo, développeur web à Lille.",
+  alternates: { canonical: "/mentions-legales" },
   // À retirer avant la mise en ligne (T16), une fois app/data/legal.ts rempli.
   robots: { index: false },
 };

@@ -135,6 +135,10 @@ describe("Page mentions légales", () => {
     expect(metadata.title).toMatch(/Mentions légales/);
     expect(metadata.robots).toMatchObject({ index: false });
   });
+
+  it("déclare sa propre adresse officielle, pas celle de l'accueil", () => {
+    expect(metadata.alternates?.canonical).toBe("/mentions-legales");
+  });
 });
 
 describe("Infos à compléter", () => {
