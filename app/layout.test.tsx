@@ -67,4 +67,9 @@ describe("Référencement commun à tout le site", () => {
   it("laisse chaque page déclarer sa propre adresse officielle", () => {
     expect(metadata.alternates?.canonical).toBeUndefined();
   });
+
+  // À inverser au vrai lancement, une fois les mentions légales complètes.
+  it("cache tout le site aux moteurs de recherche pendant la version de test", () => {
+    expect(metadata.robots).toMatchObject({ index: false });
+  });
 });

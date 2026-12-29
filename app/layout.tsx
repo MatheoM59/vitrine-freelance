@@ -27,6 +27,9 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     siteName: "Mathéo, développeur web à Lille",
   },
+  // Cache toutes les pages aux moteurs de recherche pendant la version de test.
+  // À retirer au vrai lancement (T16), une fois les mentions légales complètes.
+  robots: { index: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
