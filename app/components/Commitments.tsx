@@ -1,7 +1,7 @@
 import Container from "./Container";
 
 const commitments = [
-  { highlight: "24\u00a0h", text: "pour vous répondre, toujours" },
+  { highlight: "24\u00a0h", text: "maximum pour vous répondre" },
   { highlight: "1", text: "seul interlocuteur, du début à la fin" },
   { highlight: "Fixé ensemble", text: "le délai pour chaque modification" },
 ];

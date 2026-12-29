@@ -21,7 +21,7 @@ export default function Hero() {
             className="text-4xl leading-[1.08] font-bold tracking-[-0.02em] sm:text-[56px]"
           >
             {
-              "Un site qui fait venir vos clients. Et quelqu'un qui vous répond."
+              "Un site qui travaille pour vous. Un développeur toujours à votre écoute."
             }
           </h1>
           <p className="max-w-[560px] text-xl text-muted">
