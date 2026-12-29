@@ -22,4 +22,11 @@ describe("Image de partage", () => {
     expect(alt).toMatch(/Mathéo/);
     expect(alt).toMatch(/Lille/);
   });
+
+  it("a un texte alternatif qui reprend le titre de l'accueil", async () => {
+    const alt = (await readAppFile("./opengraph-image.alt.txt")).toString();
+
+    expect(alt).toMatch(/un site qui travaille pour vous/i);
+    expect(alt).toMatch(/un développeur toujours à votre écoute/i);
+  });
 });

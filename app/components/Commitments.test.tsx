@@ -21,7 +21,7 @@ describe("Bandeau des engagements", () => {
   });
 
   it.each([
-    { position: 1, highlight: "24 h", text: "pour vous répondre, toujours" },
+    { position: 1, highlight: "24 h", text: "maximum pour vous répondre" },
     {
       position: 2,
       highlight: "1",

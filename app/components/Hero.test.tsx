@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import Hero from "./Hero";
 
 const title =
-  "Un site qui fait venir vos clients. Et quelqu'un qui vous répond.";
+  "Un site qui travaille pour vous. Un développeur toujours à votre écoute.";
 
 describe("Haut de page", () => {
   it("affiche le titre principal", () => {
